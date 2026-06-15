@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel History - Delhi Airport Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* Header Styles */
+        .header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 20px;
+        }
+        
+        .logo i {
+            color: #764ba2;
+            font-size: 24px;
+        }
+        
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #764ba2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .admin-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .admin-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 150px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 101;
+        }
+        
+        .admin-info:hover .admin-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transition-delay: 0.3s;
+        }
+        
+        .admin-dropdown a {
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: #333;
+            transition: background-color 0.3s;
+            font-size: 14px;
+        }
+        
+        .admin-dropdown a:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .admin-dropdown a i {
+            margin-right: 8px;
+            color: #764ba2;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            padding: 30px;
+            flex-grow: 1;
+        }
+        
+        .page-title {
+            margin-bottom: 20px;
+        }
+        
+        .page-title h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .page-title p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+        
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+        
+        /* Search Bar Styles */
+        .search-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .search-group {
+            flex-grow: 1;
+            max-width: 400px;
+        }
+        
+        .search-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .search-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-group input:focus {
+            border-color: #764ba2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(118, 75, 162, 0.2);
+        }
+        
+        .search-btn {
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-btn:hover {
+            background-color: #5d3b82;
+        }
+        
+        /* Travel History Styles */
+        .history-container {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .passenger-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .passenger-info h2 {
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .passenger-info p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .print-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background-color 0.3s;
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .print-btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        .history-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 15px;
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .stat-card .stat-value {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .history-table-container {
+            overflow-x: auto;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .history-table th,
+        .history-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .history-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+        }
+        
+        .history-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .satisfaction-score {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .score-stars {
+            display: flex;
+            color: #ffc107;
+        }
+        
+        .feedback-cell {
+            max-width: 300px;
+            white-space: normal;
+            word-break: break-word;
+        }
+        
+        .route-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .route-arrow {
+            color: #764ba2;
+        }
+        
+        .no-history {
+            display: none;
+            text-align: center;
+            padding: 50px 0;
+        }
+        
+        .no-history i {
+            font-size: 50px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .no-history h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .no-history p {
+            color: #666;
+            font-size: 14px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background-color: white;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .history-stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .stat-card {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-group {
+                max-width: 100%;
+            }
+            
+            .history-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .action-buttons {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-plane-departure"></i>
+                <span>Delhi Airport Management</span>
+            </div>
+            
+            <div class="admin-info">
+                <div class="admin-avatar">A</div>
+                <div class="admin-name">Admin</div>
+                <div class="admin-dropdown">
+                    <a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <a href="manage_passengers.html" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Passenger Management
+            </a>
+            
+            <section class="page-title">
+                <h1>Travel History</h1>
+                <p>View passenger travel history including past flights, satisfaction scores, and feedback.</p>
+            </section>
+            
+            <!-- Search Container -->
+            <div class="search-container">
+                <form class="search-form" id="searchForm">
+                    <div class="search-group">
+                        <label for="passportNo">Search by Passport Number</label>
+                        <input type="text" id="passportNo" name="passportNo" placeholder="Enter passport number (e.g., AB1234567)" required>
+                    </div>
+                    
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Travel History Display -->
+            <div class="history-container" id="historyContainer">
+                <div class="history-header">
+                    <div class="passenger-info">
+                        <h2 id="passengerName">John Michael Doe</h2>
+                        <p id="passportDisplay">Passport: <strong>AB1234567</strong></p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="print-btn" id="printHistoryBtn">
+                            <i class="fas fa-print"></i> Print History
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="history-stats">
+                    <div class="stat-card">
+                        <h3>Total Flights</h3>
+                        <div class="stat-value" id="totalFlights">12</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Average Satisfaction</h3>
+                        <div class="stat-value" id="avgSatisfaction">4.2</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Most Frequent Route</h3>
+                        <div class="stat-value" id="frequentRoute">DEL → BOM</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Preferred Class</h3>
+                        <div class="stat-value" id="preferredClass">Business</div>
+                    </div>
+                </div>
+                
+                <div class="history-table-container">
+                    <table class="history-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>History ID</th>
+                                <th>Flight Code</th>
+                                <th>Route</th>
+                                <th>Travel Date</th>
+                                <th>Seat No.</th>
+                                <th>Class</th>
+                                <th>Satisfaction</th>
+                                <th>Feedback</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Travel history rows will be populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- No History Found -->
+            <div class="no-history" id="noHistory">
+                <i class="fas fa-plane-slash"></i>
+                <h3>No Travel History Found</h3>
+                <p>This passenger does not have any recorded travel history. Travel records will appear here once the passenger completes their first flight.</p>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Delhi Airport Management System. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables
+            const adminInfo = document.querySelector('.admin-info');
+            const searchForm = document.getElementById('searchForm');
+            const historyContainer = document.getElementById('historyContainer');
+            const noHistory = document.getElementById('noHistory');
+            const printHistoryBtn = document.getElementById('printHistoryBtn');
+            let timeoutId = null;
+            
+            // Admin dropdown functionality
+            adminInfo.addEventListener('mouseenter', function() {
+                clearTimeout(timeoutId);
+                const dropdown = this.querySelector('.admin-dropdown');
+                dropdown.style.opacity = '1';
+                dropdown.style.visibility = 'visible';
+            });
+            
+            adminInfo.addEventListener('mouseleave', function() {
+                const dropdown = this.querySelector('.admin-dropdown');
+                timeoutId = setTimeout(function() {
+                    dropdown.style.opacity = '0';
+                    dropdown.style.visibility = 'hidden';
+                }, 500); // 500ms delay before hiding
+            });
+            
+            // Function to generate star rating display
+            function generateStarRating(score) {
+                const fullStars = Math.floor(score);
+                const halfStar = score % 1 >= 0.5;
+                const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+                
+                let starsHTML = '';
+                
+                // Add full stars
+                for (let i = 0; i < fullStars; i++) {
+                    starsHTML += '<i class="fas fa-star"></i>';
+                }
+                
+                // Add half star if needed
+                if (halfStar) {
+                    starsHTML += '<i class="fas fa-star-half-alt"></i>';
+                }
+                
+                // Add empty stars
+                for (let i = 0; i < emptyStars; i++) {
+                    starsHTML += '<i class="far fa-star"></i>';
+                }
+                
+                return starsHTML;
+            }
+            
+            // Function to calculate statistics
+            function calculateStats(historyData) {
+                // Total flights
+                const totalFlights = historyData.length;
+                
+                // Average satisfaction
+                const totalSatisfaction = historyData.reduce((sum, item) => sum + item.satisfactionScore, 0);
+                const avgSatisfaction = (totalSatisfaction / totalFlights).toFixed(1);
+                
+                // Most frequent route
+                const routeCounts = {};
+                historyData.forEach(item => {
+                    const route = `${item.source} → ${item.destination}`;
+                    routeCounts[route] = (routeCounts[route] || 0) + 1;
+                });
+                
+                let mostFrequentRoute = '';
+                let maxCount = 0;
+                
+                for (const route in routeCounts) {
+                    if (routeCounts[route] > maxCount) {
+                        mostFrequentRoute = route;
+                        maxCount = routeCounts[route];
+                    }
+                }
+                
+                // Preferred class
+                const classCounts = {};
+                historyData.forEach(item => {
+                    classCounts[item.classType] = (classCounts[item.classType] || 0) + 1;
+                });
+                
+                let preferredClass = '';
+                maxCount = 0;
+                
+                for (const classType in classCounts) {
+                    if (classCounts[classType] > maxCount) {
+                        preferredClass = classType;
+                        maxCount = classCounts[classType];
+                    }
+                }
+                
+                return {
+                    totalFlights,
+                    avgSatisfaction,
+                    mostFrequentRoute,
+                    preferredClass
+                };
+            }
+            
+            // Search form submission
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const passportNo = document.getElementById('passportNo').value.trim();
+                
+                if (passportNo) {
+                    // In a real application, you would fetch travel history from the server
+                    // For now, we'll simulate with some sample data
+                    const passengers = {
+                        'AB1234567': {
+                            name: 'John Michael Doe',
+                            history: [
+                                {
+                                    historyId: 'H1001',
+                                    flightCode: 'AI101',
+                                    source: 'DEL',
+                                    destination: 'BOM',
+                                    travelDate: '2025-04-10',
+                                    seatNo: '12A',
+                                    classType: 'Business',
+                                    satisfactionScore: 4.5,
+                                    feedback: 'Excellent service and comfortable seating. Food could be better.'
+                                },
+                                {
+                                    historyId: 'H1002',
+                                    flightCode: 'AI202',
+                                    source: 'BOM',
+                                    destination: 'DEL',
+                                    travelDate: '2025-04-15',
+                                    seatNo: '8F',
+                                    classType: 'Business',
+                                    satisfactionScore: 4.0,
+                                    feedback: 'Good flight but there was a slight delay in departure.'
+                                },
+                                {
+                                    historyId: 'H1003',
+                                    flightCode: 'AI305',
+                                    source: 'DEL',
+                                    destination: 'BLR',
+                                    travelDate: '2025-03-22',
+                                    seatNo: '14C',
+                                    classType: 'Economy',
+                                    satisfactionScore: 3.5,
+                                    feedback: 'Average experience. The flight was crowded.'
+                                },
+                                {
+                                    historyId: 'H1004',
+                                    flightCode: 'AI101',
+                                    source: 'DEL',
+                                    destination: 'BOM',
+                                    travelDate: '2025-03-05',
+                                    seatNo: '12B',
+                                    classType: 'Business',
+                                    satisfactionScore: 5.0,
+                                    feedback: 'Perfect flight experience! Everything was on time and the crew was very helpful.'
+                                }
+                            ]
+                        },
+                        'CD7654321': {
+                            name: 'Jane Sarah Smith',
+                            history: [
+                                {
+                                    historyId: 'H2001',
+                                    flightCode: 'AI505',
+                                    source: 'DEL',
+                                    destination: 'HYD',
+                                    travelDate: '2025-03-18',
+                                    seatNo: '18F',
+                                    classType: 'Economy',
+                                    satisfactionScore: 3.0,
+                                    feedback: 'The flight was delayed by an hour. Food quality was average.'
+                                },
+                                {
+                                    historyId: 'H2002',
+                                    flightCode: 'AI707',
+                                    source: 'HYD',
+                                    destination: 'DEL',
+                                    travelDate: '2025-03-25',
+                                    seatNo: '22C',
+                                    classType: 'Economy',
+                                    satisfactionScore: 4.0,
+                                    feedback: 'Good experience overall. The staff was friendly and helpful.'
+                                }
+                            ]
+                        },
+                        'EF9876543': {
+                            name: 'Robert James Wilson',
+                            history: []
+                        }
+                    };
+                    
+                    if (passengers[passportNo]) {
+                        document.getElementById('passportDisplay').innerHTML = 'Passport: <strong>' + passportNo + '</strong>';
+                        document.getElementById('passengerName').textContent = passengers[passportNo].name;
+                        
+                        if (passengers[passportNo].history && passengers[passportNo].history.length > 0) {
+                            // Display travel history
+                            const historyData = passengers[passportNo].history;
+                            const tableBody = document.getElementById('historyTable').querySelector('tbody');
+                            tableBody.innerHTML = '';
+                            
+                            historyData.forEach(function(item) {
+                                const row = document.createElement('tr');
+                                
+                                row.innerHTML = `
+                                    <td>${item.historyId}</td>
+                                    <td>${item.flightCode}</td>
+                                    <td class="route-cell">
+                                        <span>${item.source}</span>
+                                        <span class="route-arrow"><i class="fas fa-arrow-right"></i></span>
+                                        <span>${item.destination}</span>
+                                    </td>
+                                    <td>${item.travelDate}</td>
+                                    <td>${item.seatNo}</td>
+                                    <td>${item.classType}</td>
+                                    <td>
+                                        <div class="satisfaction-score">
+                                            <span>${item.satisfactionScore}</span>
+                                            <div class="score-stars">
+                                                ${generateStarRating(item.satisfactionScore)}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="feedback-cell">${item.feedback}</td>
+                                `;
+                                
+                                tableBody.appendChild(row);
+                            });
+                            
+                            // Calculate and display statistics
+                            const stats = calculateStats(historyData);
+                            document.getElementById('totalFlights').textContent = stats.totalFlights;
+                            document.getElementById('avgSatisfaction').textContent = stats.avgSatisfaction;
+                            document.getElementById('frequentRoute').textContent = stats.mostFrequentRoute;
+                            document.getElementById('preferredClass').textContent = stats.preferredClass;
+                            
+                            historyContainer.style.display = 'block';
+                            noHistory.style.display = 'none';
+                        } else {
+                            // No travel history found
+                            historyContainer.style.display = 'none';
+                            noHistory.style.display = 'block';
+                            document.getElementById('noHistory').querySelector('h3').textContent = 'No Travel History Found for ' + passengers[passportNo].name;
+                        }
+                    } else {
+                        alert('Passenger not found. Please check the passport number or register the passenger first.');
+                    }
+                }
+            });
+            
+            // Print History
+            printHistoryBtn.addEventListener('click', function() {
+                window.print();
+            });
+            
+            // Update date and time in the header
+            const updateDateTime = function() {
+                const now = new Date();
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                };
+                const dateTimeString = now.toLocaleDateString('en-IN', options) + ' IST';
+                
+                // If you have a date display element, update it here
+                // document.getElementById('dateTime').textContent = dateTimeString;
+            };
+            
+            // Update date/time initially and then every minute
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+        });
+    </script>
+</body>
+</html>

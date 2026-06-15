@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Preferences - Delhi Airport Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* Header Styles */
+        .header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 20px;
+        }
+        
+        .logo i {
+            color: #764ba2;
+            font-size: 24px;
+        }
+        
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #764ba2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .admin-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .admin-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 150px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 101;
+        }
+        
+        .admin-info:hover .admin-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transition-delay: 0.3s;
+        }
+        
+        .admin-dropdown a {
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: #333;
+            transition: background-color 0.3s;
+            font-size: 14px;
+        }
+        
+        .admin-dropdown a:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .admin-dropdown a i {
+            margin-right: 8px;
+            color: #764ba2;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            padding: 30px;
+            flex-grow: 1;
+        }
+        
+        .page-title {
+            margin-bottom: 20px;
+        }
+        
+        .page-title h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .page-title p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+        
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+        
+        /* Search Bar Styles */
+        .search-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .search-group {
+            flex-grow: 1;
+            max-width: 400px;
+        }
+        
+        .search-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .search-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-group input:focus {
+            border-color: #764ba2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(118, 75, 162, 0.2);
+        }
+        
+        .search-btn {
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-btn:hover {
+            background-color: #5d3b82;
+        }
+        
+        /* Preferences Display Styles */
+        .preferences-container {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .preferences-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .passenger-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .passenger-info h2 {
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .passenger-info p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .edit-btn, .print-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .edit-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background-color: #45a049;
+        }
+        
+        .print-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .print-btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        .preferences-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .preference-card {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .preference-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .preference-card h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .preference-card h3 i {
+            color: #764ba2;
+            font-size: 18px;
+        }
+        
+        .preference-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .preference-card .preference-value {
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .frequent-destinations {
+            margin-top: 10px;
+        }
+        
+        .destination-tag {
+            display: inline-block;
+            background-color: #e0e0e0;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .no-preferences {
+            display: none;
+            text-align: center;
+            padding: 50px 0;
+        }
+        
+        .no-preferences i {
+            font-size: 50px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .no-preferences h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .no-preferences p {
+            color: #666;
+            font-size: 14px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .add-preferences-btn {
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        .add-preferences-btn:hover {
+            background-color: #5d3b82;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .modal-title {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #764ba2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(118, 75, 162, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+        
+        .tags-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-height: 100px;
+        }
+        
+        .tag {
+            display: flex;
+            align-items: center;
+            background-color: #e0e0e0;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #333;
+        }
+        
+        .tag span {
+            margin-right: 5px;
+        }
+        
+        .tag button {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .tags-input input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 5px;
+            font-size: 14px;
+        }
+        
+        .submit-btn {
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        .submit-btn:hover {
+            background-color: #5d3b82;
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background-color: white;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .form-row {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .preferences-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-group {
+                max-width: 100%;
+            }
+            
+            .preferences-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .action-buttons {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 20px auto;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-plane-departure"></i>
+                <span>Delhi Airport Management</span>
+            </div>
+            
+            <div class="admin-info">
+                <div class="admin-avatar">A</div>
+                <div class="admin-name">Admin</div>
+                <div class="admin-dropdown">
+                    <a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <a href="manage_passengers.html" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Passenger Management
+            </a>
+            
+            <section class="page-title">
+                <h1>Passenger Preferences</h1>
+                <p>View and manage passenger preferences including seat type, meal choices, and travel preferences.</p>
+            </section>
+            
+            <!-- Search Container -->
+            <div class="search-container">
+                <form class="search-form" id="searchForm">
+                    <div class="search-group">
+                        <label for="passportNo">Search by Passport Number</label>
+                        <input type="text" id="passportNo" name="passportNo" placeholder="Enter passport number (e.g., AB1234567)" required>
+                    </div>
+                    
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Preferences Display -->
+            <div class="preferences-container" id="preferencesContainer">
+                <div class="preferences-header">
+                    <div class="passenger-info">
+                        <h2 id="passengerName">John Michael Doe</h2>
+                        <p id="passportDisplay">Passport: <strong>AB1234567</strong></p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="edit-btn" id="editPreferencesBtn">
+                            <i class="fas fa-edit"></i> Edit Preferences
+                        </button>
+                        <button class="print-btn" id="printPreferencesBtn">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="preferences-grid">
+                    <div class="preference-card">
+                        <h3><i class="fas fa-chair"></i> Seat Preferences</h3>
+                        <p>Seat Type: <span class="preference-value" id="seatType">Aisle</span></p>
+                        <p>Window Preference: <span class="preference-value" id="windowPreference">No</span></p>
+                        <p>Aisle Preference: <span class="preference-value" id="aislePreference">Yes</span></p>
+                    </div>
+                    
+                    <div class="preference-card">
+                        <h3><i class="fas fa-utensils"></i> Meal Preferences</h3>
+                        <p>Meal Type: <span class="preference-value" id="mealPreference">Vegetarian</span></p>
+                    </div>
+                    
+                    <div class="preference-card">
+                        <h3><i class="fas fa-plane"></i> Travel Preferences</h3>
+                        <p>Class Preference: <span class="preference-value" id="classPreference">Business</span></p>
+                        <p>Frequent Destinations:</p>
+                        <div class="frequent-destinations" id="frequentDestinations">
+                            <span class="destination-tag">Mumbai (BOM)</span>
+                            <span class="destination-tag">Singapore (SIN)</span>
+                            <span class="destination-tag">Dubai (DXB)</span>
+                            <span class="destination-tag">London (LHR)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- No Preferences Found -->
+            <div class="no-preferences" id="noPreferences">
+                <i class="fas fa-exclamation-circle"></i>
+                <h3>No Preferences Found</h3>
+                <p>This passenger does not have any saved preferences. Would you like to add preferences for this passenger?</p>
+                <button class="add-preferences-btn" id="addPreferencesBtn">Add Preferences</button>
+            </div>
+        </main>
+        
+        <!-- Edit/Add Preferences Modal -->
+        <div class="modal" id="preferencesModal">
+            <div class="modal-content">
+                <span class="close-modal" id="closeModal">&times;</span>
+                <h2 class="modal-title" id="modalTitle">Edit Passenger Preferences</h2>
+                
+                <form id="preferencesForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalPassportNo">Passport Number</label>
+                            <input type="text" id="modalPassportNo" name="modalPassportNo" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="modalPassengerName">Passenger Name</label>
+                            <input type="text" id="modalPassengerName" name="modalPassengerName" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="modalSeatType">Seat Type</label>
+                        <select id="modalSeatType" name="modalSeatType" required>
+                            <option value="">Select Seat Type</option>
+                            <option value="Window">Window</option>
+                            <option value="Aisle">Aisle</option>
+                            <option value="Middle">Middle</option>
+                            <option value="Exit Row">Exit Row</option>
+                            <option value="Bulkhead">Bulkhead</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Window Preference</label>
+                            <div class="checkbox-group">
+                                <input type="radio" id="windowYes" name="windowPreference" value="Yes">
+                                <label for="windowYes">Yes</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="radio" id="windowNo" name="windowPreference" value="No">
+                                <label for="windowNo">No</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Aisle Preference</label>
+                            <div class="checkbox-group">
+                                <input type="radio" id="aisleYes" name="aislePreference" value="Yes">
+                                <label for="aisleYes">Yes</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="radio" id="aisleNo" name="aislePreference" value="No">
+                                <label for="aisleNo">No</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="modalMealPreference">Meal Preference</label>
+                        <select id="modalMealPreference" name="modalMealPreference" required>
+                            <option value="">Select Meal Preference</option>
+                            <option value="Vegetarian">Vegetarian</option>
+                            <option value="Non-Vegetarian">Non-Vegetarian</option>
+                            <option value="Vegan">Vegan</option>
+                            <option value="Kosher">Kosher</option>
+                            <option value="Halal">Halal</option>
+                            <option value="Diabetic">Diabetic</option>
+                            <option value="Gluten-Free">Gluten-Free</option>
+                            <option value="Low Sodium">Low Sodium</option>
+                            <option value="No Preference">No Preference</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="modalClassPreference">Class Preference</label>
+                        <select id="modalClassPreference" name="modalClassPreference" required>
+                            <option value="">Select Class Preference</option>
+                            <option value="Economy">Economy</option>
+                            <option value="Premium Economy">Premium Economy</option>
+                            <option value="Business">Business</option>
+                            <option value="First Class">First Class</option>
+                            <option value="No Preference">No Preference</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="modalFrequentDestinations">Frequent Destinations</label>
+                        <div class="tags-input" id="tagsContainer">
+                            <input type="text" id="tagInput" placeholder="Type a destination and press Enter (e.g., Mumbai (BOM))">
+                        </div>
+                        <input type="hidden" id="modalFrequentDestinations" name="modalFrequentDestinations">
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitBtn">Save Preferences</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Delhi Airport Management System. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables
+            const adminInfo = document.querySelector('.admin-info');
+            const searchForm = document.getElementById('searchForm');
+            const preferencesContainer = document.getElementById('preferencesContainer');
+            const noPreferences = document.getElementById('noPreferences');
+            const editPreferencesBtn = document.getElementById('editPreferencesBtn');
+            const addPreferencesBtn = document.getElementById('addPreferencesBtn');
+            const printPreferencesBtn = document.getElementById('printPreferencesBtn');
+            const preferencesModal = document.getElementById('preferencesModal');
+            const closeModal = document.getElementById('closeModal');
+            const preferencesForm = document.getElementById('preferencesForm');
+            const modalTitle = document.getElementById('modalTitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const tagsContainer = document.getElementById('tagsContainer');
+            const tagInput = document.getElementById('tagInput');
+            const modalFrequentDestinations = document.getElementById('modalFrequentDestinations');
+            let timeoutId = null;
+            let tags = [];
+            
+            // Admin dropdown functionality
+            adminInfo.addEventListener('mouseenter', function() {
+                clearTimeout(timeoutId);
+                const dropdown = this.querySelector('.admin-dropdown');
+                dropdown.style.opacity = '1';
+                dropdown.style.visibility = 'visible';
+            });
+            
+            adminInfo.addEventListener('mouseleave', function() {
+                const dropdown = this.querySelector('.admin-dropdown');
+                timeoutId = setTimeout(function() {
+                    dropdown.style.opacity = '0';
+                    dropdown.style.visibility = 'hidden';
+                }, 500); // 500ms delay before hiding
+            });
+            
+            // Search form submission
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const passportNo = document.getElementById('passportNo').value.trim();
+                
+                if (passportNo) {
+                    // In a real application, you would fetch passenger preferences from the server
+                    // For now, we'll simulate with some sample data
+                    const passengers = {
+                        'AB1234567': {
+                            name: 'John Michael Doe',
+                            preferences: {
+                                seatType: 'Aisle',
+                                windowPreference: 'No',
+                                aislePreference: 'Yes',
+                                mealPreference: 'Vegetarian',
+                                classPreference: 'Business',
+                                frequentDestinations: ['Mumbai (BOM)', 'Singapore (SIN)', 'Dubai (DXB)', 'London (LHR)']
+                            }
+                        },
+                        'CD7654321': {
+                            name: 'Jane Sarah Smith',
+                            preferences: {
+                                seatType: 'Window',
+                                windowPreference: 'Yes',
+                                aislePreference: 'No',
+                                mealPreference: 'Non-Vegetarian',
+                                classPreference: 'Economy',
+                                frequentDestinations: ['Bangalore (BLR)', 'Chennai (MAA)', 'Kolkata (CCU)']
+                            }
+                        },
+                        'EF9876543': {
+                            name: 'Robert James Wilson',
+                            preferences: null // No preferences set
+                        }
+                    };
+                    
+                    if (passengers[passportNo]) {
+                        document.getElementById('passportDisplay').innerHTML = 'Passport: <strong>' + passportNo + '</strong>';
+                        document.getElementById('passengerName').textContent = passengers[passportNo].name;
+                        
+                        if (passengers[passportNo].preferences) {
+                            // Display preferences
+                            document.getElementById('seatType').textContent = passengers[passportNo].preferences.seatType;
+                            document.getElementById('windowPreference').textContent = passengers[passportNo].preferences.windowPreference;
+                            document.getElementById('aislePreference').textContent = passengers[passportNo].preferences.aislePreference;
+                            document.getElementById('mealPreference').textContent = passengers[passportNo].preferences.mealPreference;
+                            document.getElementById('classPreference').textContent = passengers[passportNo].preferences.classPreference;
+                            
+                            // Display frequent destinations
+                            const frequentDestinationsContainer = document.getElementById('frequentDestinations');
+                            frequentDestinationsContainer.innerHTML = '';
+                            
+                            passengers[passportNo].preferences.frequentDestinations.forEach(function(destination) {
+                                const tag = document.createElement('span');
+                                tag.className = 'destination-tag';
+                                tag.textContent = destination;
+                                frequentDestinationsContainer.appendChild(tag);
+                            });
+                            
+                            preferencesContainer.style.display = 'block';
+                            noPreferences.style.display = 'none';
+                        } else {
+                            // No preferences found
+                            preferencesContainer.style.display = 'none';
+                            noPreferences.style.display = 'block';
+                            document.getElementById('noPreferences').querySelector('h3').textContent = 'No Preferences Found for ' + passengers[passportNo].name;
+                        }
+                    } else {
+                        alert('Passenger not found. Please check the passport number or register the passenger first.');
+                    }
+                }
+            });
+            
+            // Edit Preferences
+            editPreferencesBtn.addEventListener('click', function() {
+                const passportNo = document.getElementById('passportDisplay').querySelector('strong').textContent;
+                const passengerName = document.getElementById('passengerName').textContent;
+                
+                // Populate the modal form
+                document.getElementById('modalPassportNo').value = passportNo;
+                document.getElementById('modalPassengerName').value = passengerName;
+                document.getElementById('modalSeatType').value = document.getElementById('seatType').textContent;
+                
+                if (document.getElementById('windowPreference').textContent === 'Yes') {
+                    document.getElementById('windowYes').checked = true;
+                } else {
+                    document.getElementById('windowNo').checked = true;
+                }
+                
+                if (document.getElementById('aislePreference').textContent === 'Yes') {
+                    document.getElementById('aisleYes').checked = true;
+                } else {
+                    document.getElementById('aisleNo').checked = true;
+                }
+                
+                document.getElementById('modalMealPreference').value = document.getElementById('mealPreference').textContent;
+                document.getElementById('modalClassPreference').value = document.getElementById('classPreference').textContent;
+                
+                // Clear existing tags
+                tags = [];
+                renderTags();
+                
+                // Add frequent destinations as tags
+                const destinationTags = document.getElementById('frequentDestinations').querySelectorAll('.destination-tag');
+                destinationTags.forEach(function(tag) {
+                    addTag(tag.textContent);
+                });
+                
+                modalTitle.textContent = 'Edit Passenger Preferences';
+                submitBtn.textContent = 'Update Preferences';
+                
+                // Show the modal
+                preferencesModal.style.display = 'block';
+            });
+            
+            // Add Preferences
+            addPreferencesBtn.addEventListener('click', function() {
+                const passportNo = document.getElementById('passportNo').value.trim();
+                
+                // In a real application, you would fetch passenger data from the server
+                const passengers = {
+                    'AB1234567': 'John Michael Doe',
+                    'CD7654321': 'Jane Sarah Smith',
+                    'EF9876543': 'Robert James Wilson',
+                    'GH1357924': 'Emily Rose Johnson',
+                    'IJ2468013': 'Michael David Brown'
+                };
+                
+                if (passengers[passportNo]) {
+                    // Reset the form
+                    preferencesForm.reset();
+                    
+                    // Clear existing tags
+                    tags = [];
+                    renderTags();
+                    
+                    // Populate passenger info
+                    document.getElementById('modalPassportNo').value = passportNo;
+                    document.getElementById('modalPassengerName').value = passengers[passportNo];
+                    
+                    modalTitle.textContent = 'Add Passenger Preferences';
+                    submitBtn.textContent = 'Save Preferences';
+                    
+                    // Show the modal
+                    preferencesModal.style.display = 'block';
+                } else {
+                    alert('Passenger not found. Please check the passport number or register the passenger first.');
+                }
+            });
+            
+            // Print Preferences
+            printPreferencesBtn.addEventListener('click', function() {
+                window.print();
+            });
+            
+            // Close Modal
+            closeModal.addEventListener('click', function() {
+                preferencesModal.style.display = 'none';
+            });
+            
+            // Close Modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === preferencesModal) {
+                    preferencesModal.style.display = 'none';
+                }
+            });
+            
+            // Tags Input Functionality
+            function addTag(text) {
+                const tag = text.trim();
+                
+                if (tag && !tags.includes(tag)) {
+                    tags.push(tag);
+                    renderTags();
+                }
+            }
+            
+            function removeTag(index) {
+                tags.splice(index, 1);
+                renderTags();
+            }
+            
+            function renderTags() {
+                tagsContainer.innerHTML = '';
+                
+                tags.forEach(function(tag, index) {
+                    const tagElement = document.createElement('div');
+                    tagElement.className = 'tag';
+                    
+                    const tagText = document.createElement('span');
+                    tagText.textContent = tag;
+                    
+                    const tagRemove = document.createElement('button');
+                    tagRemove.type = 'button';
+                    tagRemove.textContent = '×';
+                    tagRemove.addEventListener('click', function() {
+                        removeTag(index);
+                    });
+                    
+                    tagElement.appendChild(tagText);
+                    tagElement.appendChild(tagRemove);
+                    tagsContainer.appendChild(tagElement);
+                });
+                
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = 'tagInput';
+                input.placeholder = 'Type a destination and press Enter (e.g., Mumbai (BOM))';
+                
+                tagsContainer.appendChild(input);
+                
+                // Update hidden input with tags
+                modalFrequentDestinations.value = JSON.stringify(tags);
+                
+                // Focus on the input
+                document.getElementById('tagInput').focus();
+            }
+            
+            // Handle tag input
+            tagsContainer.addEventListener('keydown', function(e) {
+                if (e.target.id === 'tagInput' && e.key === 'Enter') {
+                    e.preventDefault();
+                    addTag(e.target.value);
+                    e.target.value = '';
+                }
+            });
+            
+            // Form Submit
+            preferencesForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const passportNo = document.getElementById('modalPassportNo').value;
+                const seatType = document.getElementById('modalSeatType').value;
+                const windowPreference = document.querySelector('input[name="windowPreference"]:checked').value;
+                const aislePreference = document.querySelector('input[name="aislePreference"]:checked').value;
+                const mealPreference = document.getElementById('modalMealPreference').value;
+                const classPreference = document.getElementById('modalClassPreference').value;
+                
+                // In a real application, you would send this data to the server
+                // For now, we'll just update the display
+                
+                document.getElementById('seatType').textContent = seatType;
+                document.getElementById('windowPreference').textContent = windowPreference;
+                document.getElementById('aislePreference').textContent = aislePreference;
+                document.getElementById('mealPreference').textContent = mealPreference;
+                document.getElementById('classPreference').textContent = classPreference;
+                
+                // Update frequent destinations
+                const frequentDestinationsContainer = document.getElementById('frequentDestinations');
+                frequentDestinationsContainer.innerHTML = '';
+                
+                tags.forEach(function(destination) {
+                    const tag = document.createElement('span');
+                    tag.className = 'destination-tag';
+                    tag.textContent = destination;
+                    frequentDestinationsContainer.appendChild(tag);
+                });
+                
+                // Show preferences container
+                preferencesContainer.style.display = 'block';
+                noPreferences.style.display = 'none';
+                
+                // Close the modal
+                preferencesModal.style.display = 'none';
+            });
+            
+            // Update date and time in the header
+            const updateDateTime = function() {
+                const now = new Date();
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                };
+                const dateTimeString = now.toLocaleDateString('en-IN', options) + ' IST';
+                
+                // If you have a date display element, update it here
+                // document.getElementById('dateTime').textContent = dateTimeString;
+            };
+            
+            // Update date/time initially and then every minute
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+        });
+    </script>
+</body>
+</html>

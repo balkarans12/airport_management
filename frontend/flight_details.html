@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Details - Delhi Airport Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* Header Styles */
+        .header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 20px;
+        }
+        
+        .logo i {
+            color: #764ba2;
+            font-size: 24px;
+        }
+        
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #764ba2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .admin-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .admin-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 150px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 101;
+        }
+        
+        .admin-info:hover .admin-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transition-delay: 0.3s;
+        }
+        
+        .admin-dropdown a {
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: #333;
+            transition: background-color 0.3s;
+            font-size: 14px;
+        }
+        
+        .admin-dropdown a:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .admin-dropdown a i {
+            margin-right: 8px;
+            color: #764ba2;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            padding: 30px;
+            flex-grow: 1;
+        }
+        
+        .page-title {
+            margin-bottom: 20px;
+        }
+        
+        .page-title h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .page-title p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+        
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+        
+        /* Search and Action Bar Styles */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .search-container {
+            flex-grow: 1;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .search-container input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .search-container input:focus {
+            border-color: #764ba2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(118, 75, 162, 0.2);
+        }
+        
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+        
+        .add-flight-btn {
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .add-flight-btn:hover {
+            background-color: #5d3b82;
+        }
+        
+        /* Table Styles */
+        .flight-table-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .flight-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .flight-table th,
+        .flight-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .flight-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+        }
+        
+        .flight-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .flight-table .action-cell {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .edit-btn, .delete-btn, .gate-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .edit-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background-color: #45a049;
+        }
+        
+        .delete-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #d32f2f;
+        }
+        
+        .gate-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .gate-btn:hover {
+            background-color: #0b7dda;
+        }
+        
+        /* Status Badge Styles */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-scheduled {
+            background-color: #e0f7fa;
+            color: #0097a7;
+        }
+        
+        .status-boarding {
+            background-color: #fff9c4;
+            color: #fbc02d;
+        }
+        
+        .status-departed {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .status-arrived {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .status-delayed {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .status-cancelled {
+            background-color: #fbe9e7;
+            color: #d32f2f;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .modal-title {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #764ba2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(118, 75, 162, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .submit-btn {
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        .submit-btn:hover {
+            background-color: #5d3b82;
+        }
+        
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+        }
+        
+        .filter-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .filter-tab.active {
+            color: #764ba2;
+            border-bottom: 2px solid #764ba2;
+            font-weight: 500;
+        }
+        
+        .filter-tab:hover {
+            color: #764ba2;
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background-color: white;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .form-row {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .flight-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-container {
+                max-width: 100%;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 20px auto;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-plane-departure"></i>
+                <span>Delhi Airport Management</span>
+            </div>
+            
+            <div class="admin-info">
+                <div class="admin-avatar">A</div>
+                <div class="admin-name">Admin</div>
+                <div class="admin-dropdown">
+                    <a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <a href="flight_management.html" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Flight Management
+            </a>
+            
+            <section class="page-title">
+                <h1>Flight Details</h1>
+                <p>View and manage all flight schedules, statuses, and operations from Delhi Airport.</p>
+            </section>
+            
+            <div class="filter-tabs">
+                <button class="filter-tab active">All Flights</button>
+                <button class="filter-tab">Scheduled</button>
+                <button class="filter-tab">Boarding</button>
+                <button class="filter-tab">Departed</button>
+                <button class="filter-tab">Arrived</button>
+                <button class="filter-tab">Delayed</button>
+                <button class="filter-tab">Cancelled</button>
+            </div>
+            
+            <div class="action-bar">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search by flight number, destination, or airline...">
+                </div>
+                
+                <button class="add-flight-btn" id="addFlightBtn">
+                    <i class="fas fa-plus"></i> Add New Flight
+                </button>
+            </div>
+            
+            <div class="flight-table-container">
+                <table class="flight-table" id="flightTable">
+                    <thead>
+                        <tr>
+                            <th>Flight No.</th>
+                            <th>Airline</th>
+                            <th>Origin</th>
+                            <th>Destination</th>
+                            <th>Scheduled Departure</th>
+                            <th>Scheduled Arrival</th>
+                            <th>Aircraft Type</th>
+                            <th>Gate</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>AI101</td>
+                            <td>Air India</td>
+                            <td>Delhi (DEL)</td>
+                            <td>Mumbai (BOM)</td>
+                            <td>2025-04-16 12:30</td>
+                            <td>2025-04-16 14:45</td>
+                            <td>Boeing 737-800</td>
+                            <td>A12</td>
+                            <td><span class="status-badge status-scheduled">Scheduled</span></td>
+                            <td class="action-cell">
+                                <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="gate-btn"><i class="fas fa-door-open"></i> Gate</button>
+                                <button class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>AI202</td>
+                            <td>Air India</td>
+                            <td>Delhi (DEL)</td>
+                            <td>Bangalore (BLR)</td>
+                            <td>2025-04-16 14:15</td>
+                            <td>2025-04-16 16:45</td>
+                            <td>Airbus A320</td>
+                            <td>B05</td>
+                            <td><span class="status-badge status-boarding">Boarding</span></td>
+                            <td class="action-cell">
+                                <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="gate-btn"><i class="fas fa-door-open"></i> Gate</button>
+                                <button class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>AI305</td>
+                            <td>Air India</td>
+                            <td>Delhi (DEL)</td>
+                            <td>Hyderabad (HYD)</td>
+                            <td>2025-04-16 09:30</td>
+                            <td>2025-04-16 11:45</td>
+                            <td>Airbus A320</td>
+                            <td>C10</td>
+                            <td><span class="status-badge status-departed">Departed</span></td>
+                            <td class="action-cell">
+                                <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="gate-btn"><i class="fas fa-door-open"></i> Gate</button>
+                                <button class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>AI404</td>
+                            <td>Air India</td>
+                            <td>Delhi (DEL)</td>
+                            <td>Chennai (MAA)</td>
+                            <td>2025-04-16 16:00</td>
+                            <td>2025-04-16 18:45</td>
+                            <td>Boeing 737-800</td>
+                            <td>D07</td>
+                            <td><span class="status-badge status-delayed">Delayed</span></td>
+                            <td class="action-cell">
+                                <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="gate-btn"><i class="fas fa-door-open"></i> Gate</button>
+                                <button class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>AI505</td>
+                            <td>Air India</td>
+                            <td>Delhi (DEL)</td>
+                            <td>Kolkata (CCU)</td>
+                            <td>2025-04-16 07:15</td>
+                            <td>2025-04-16 09:30</td>
+                            <td>Airbus A320</td>
+                            <td>A08</td>
+                            <td><span class="status-badge status-arrived">Arrived</span></td>
+                            <td class="action-cell">
+                                <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="gate-btn"><i class="fas fa-door-open"></i> Gate</button>
+                                <button class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>UK123</td>
+                            <td>Vistara</td>
+                            <td>Delhi (DEL)</td>
+                            <td>Mumbai (BOM)</td>
+                            <td>2025-04-16 13:45</td>
+                            <td>2025-04-16 16:00</td>
+                            <td>Boeing 737-800</td>
+                            <td>B12</td>
+                            <td><span class="status-badge status-scheduled">Scheduled</span></td>
+                            <td class="action-cell">
+                                <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="gate-btn"><i class="fas fa-door-open"></i> Gate</button>
+                                <button class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>6E456</td>
+                            <td>IndiGo</td>
+                            <td>Delhi (DEL)</td>
+                            <td>Pune (PNQ)</td>
+                            <td>2025-04-16 15:30</td>
+                            <td>2025-04-16 17:45</td>
+                            <td>Airbus A320</td>
+                            <td>C08</td>
+                            <td><span class="status-badge status-scheduled">Scheduled</span></td>
+                            <td class="action-cell">
+                                <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="gate-btn"><i class="fas fa-door-open"></i> Gate</button>
+                                <button class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>SG789</td>
+                            <td>SpiceJet</td>
+                            <td>Delhi (DEL)</td>
+                            <td>Goa (GOI)</td>
+                            <td>2025-04-16 11:00</td>
+                            <td>2025-04-16 13:30</td>
+                            <td>Boeing 737-800</td>
+                            <td>D05</td>
+                            <td><span class="status-badge status-cancelled">Cancelled</span></td>
+                            <td class="action-cell">
+                                <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="gate-btn"><i class="fas fa-door-open"></i> Gate</button>
+                                <button class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+        
+        <!-- Add/Edit Flight Modal -->
+        <div class="modal" id="flightModal">
+            <div class="modal-content">
+                <span class="close-modal" id="closeModal">&times;</span>
+                <h2 class="modal-title" id="modalTitle">Add New Flight</h2>
+                
+                <form id="flightForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="flightNo">Flight Number</label>
+                            <input type="text" id="flightNo" name="flightNo" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="airline">Airline</label>
+                            <select id="airline" name="airline" required>
+                                <option value="">Select Airline</option>
+                                <option value="Air India">Air India</option>
+                                <option value="IndiGo">IndiGo</option>
+                                <option value="SpiceJet">SpiceJet</option>
+                                <option value="Vistara">Vistara</option>
+                                <option value="GoAir">GoAir</option>
+                                <option value="AirAsia India">AirAsia India</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="origin">Origin</label>
+                            <input type="text" id="origin" name="origin" value="Delhi (DEL)" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="destination">Destination</label>
+                            <select id="destination" name="destination" required>
+                                <option value="">Select Destination</option>
+                                <option value="Mumbai (BOM)">Mumbai (BOM)</option>
+                                <option value="Bangalore (BLR)">Bangalore (BLR)</option>
+                                <option value="Hyderabad (HYD)">Hyderabad (HYD)</option>
+                                <option value="Chennai (MAA)">Chennai (MAA)</option>
+                                <option value="Kolkata (CCU)">Kolkata (CCU)</option>
+                                <option value="Pune (PNQ)">Pune (PNQ)</option>
+                                <option value="Goa (GOI)">Goa (GOI)</option>
+                                <option value="Ahmedabad (AMD)">Ahmedabad (AMD)</option>
+                                <option value="Jaipur (JAI)">Jaipur (JAI)</option>
+                                <option value="Lucknow (LKO)">Lucknow (LKO)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scheduledDeparture">Scheduled Departure</label>
+                            <input type="datetime-local" id="scheduledDeparture" name="scheduledDeparture" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="scheduledArrival">Scheduled Arrival</label>
+                            <input type="datetime-local" id="scheduledArrival" name="scheduledArrival" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="aircraftType">Aircraft Type</label>
+                            <select id="aircraftType" name="aircraftType" required>
+                                <option value="">Select Aircraft Type</option>
+                                <option value="Airbus A320">Airbus A320</option>
+                                <option value="Boeing 737-800">Boeing 737-800</option>
+                                <option value="Boeing 787 Dreamliner">Boeing 787 Dreamliner</option>
+                                <option value="Airbus A330">Airbus A330</option>
+                                <option value="ATR 72">ATR 72</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="gate">Gate</label>
+                            <input type="text" id="gate" name="gate" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status" required>
+                            <option value="">Select Status</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Boarding">Boarding</option>
+                            <option value="Departed">Departed</option>
+                            <option value="Arrived">Arrived</option>
+                            <option value="Delayed">Delayed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitBtn">Add Flight</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Gate Assignment Modal -->
+        <div class="modal" id="gateModal">
+            <div class="modal-content">
+                <span class="close-modal" id="closeGateModal">&times;</span>
+                <h2 class="modal-title">Gate Assignment</h2>
+                
+                <form id="gateForm">
+                    <div class="form-group">
+                        <label for="flightNoGate">Flight Number</label>
+                        <input type="text" id="flightNoGate" name="flightNoGate" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="currentGate">Current Gate</label>
+                        <input type="text" id="currentGate" name="currentGate" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newGate">New Gate Assignment</label>
+                        <select id="newGate" name="newGate" required>
+                            <option value="">Select Gate</option>
+                            <option value="A01">A01</option>
+                            <option value="A02">A02</option>
+                            <option value="A03">A03</option>
+                            <option value="A04">A04</option>
+                            <option value="A05">A05</option>
+                            <option value="A06">A06</option>
+                            <option value="A07">A07</option>
+                            <option value="A08">A08</option>
+                            <option value="A09">A09</option>
+                            <option value="A10">A10</option>
+                            <option value="B01">B01</option>
+                            <option value="B02">B02</option>
+                            <option value="B03">B03</option>
+                            <option value="B04">B04</option>
+                            <option value="B05">B05</option>
+                            <option value="C01">C01</option>
+                            <option value="C02">C02</option>
+                            <option value="C03">C03</option>
+                            <option value="C04">C04</option>
+                            <option value="C05">C05</option>
+                            <option value="D01">D01</option>
+                            <option value="D02">D02</option>
+                            <option value="D03">D03</option>
+                            <option value="D04">D04</option>
+                            <option value="D05">D05</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gateChangeReason">Reason for Gate Change</label>
+                        <select id="gateChangeReason" name="gateChangeReason" required>
+                            <option value="">Select Reason</option>
+                            <option value="Operational">Operational Requirements</option>
+                            <option value="Maintenance">Gate Maintenance</option>
+                            <option value="Congestion">Terminal Congestion</option>
+                            <option value="Aircraft">Aircraft Type Change</option>
+                            <option value="Weather">Weather Conditions</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Update Gate</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Delete Confirmation Modal -->
+        <div class="modal" id="deleteModal">
+            <div class="modal-content" style="max-width: 400px;">
+                <span class="close-modal" id="closeDeleteModal">&times;</span>
+                <h2 class="modal-title">Confirm Deletion</h2>
+                
+                <p style="margin-bottom: 20px;">Are you sure you want to delete this flight? This action cannot be undone.</p>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button id="cancelDelete" style="padding: 10px 15px; background-color: #f0f0f0; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                    <button id="confirmDelete" style="padding: 10px 15px; background-color: #f44336; color: white; border: none; border-radius: 5px; cursor: pointer;">Delete</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Delhi Airport Management System. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables
+            const adminInfo = document.querySelector('.admin-info');
+            const addFlightBtn = document.getElementById('addFlightBtn');
+            const flightModal = document.getElementById('flightModal');
+            const gateModal = document.getElementById('gateModal');
+            const deleteModal = document.getElementById('deleteModal');
+            const closeModal = document.getElementById('closeModal');
+            const closeGateModal = document.getElementById('closeGateModal');
+            const closeDeleteModal = document.getElementById('closeDeleteModal');
+            const cancelDelete = document.getElementById('cancelDelete');
+            const confirmDelete = document.getElementById('confirmDelete');
+            const flightForm = document.getElementById('flightForm');
+            const gateForm = document.getElementById('gateForm');
+            const modalTitle = document.getElementById('modalTitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const searchInput = document.getElementById('searchInput');
+            const flightTable = document.getElementById('flightTable');
+            const filterTabs = document.querySelectorAll('.filter-tab');
+            const editBtns = document.querySelectorAll('.edit-btn');
+            const gateBtns = document.querySelectorAll('.gate-btn');
+            const deleteBtns = document.querySelectorAll('.delete-btn');
+            let currentFlightId = null;
+            let timeoutId = null;
+            
+            // Set default date values
+            const now = new Date();
+            const formattedDateTime = now.toISOString().slice(0, 16);
+            document.getElementById('scheduledDeparture').value = formattedDateTime;
+            
+            // Admin dropdown functionality
+            adminInfo.addEventListener('mouseenter', function() {
+                clearTimeout(timeoutId);
+                const dropdown = this.querySelector('.admin-dropdown');
+                dropdown.style.opacity = '1';
+                dropdown.style.visibility = 'visible';
+            });
+            
+            adminInfo.addEventListener('mouseleave', function() {
+                const dropdown = this.querySelector('.admin-dropdown');
+                timeoutId = setTimeout(function() {
+                    dropdown.style.opacity = '0';
+                    dropdown.style.visibility = 'hidden';
+                }, 500); // 500ms delay before hiding
+            });
+            
+            // Filter tabs functionality
+            filterTabs.forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    filterTabs.forEach(function(t) {
+                        t.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Filter table rows based on selected tab
+                    const filterValue = this.textContent.trim();
+                    const rows = flightTable.querySelectorAll('tbody tr');
+                    
+                    rows.forEach(function(row) {
+                        const statusCell = row.querySelectorAll('td')[8];
+                        const statusText = statusCell.textContent.trim();
+                        
+                        if (filterValue === 'All Flights' || statusText === filterValue) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            });
+            
+            // Show Add Flight Modal
+            addFlightBtn.addEventListener('click', function() {
+                modalTitle.textContent = 'Add New Flight';
+                submitBtn.textContent = 'Add Flight';
+                flightForm.reset();
+                document.getElementById('scheduledDeparture').value = formattedDateTime;
+                document.getElementById('origin').value = 'Delhi (DEL)';
+                currentFlightId = null;
+                flightModal.style.display = 'block';
+            });
+            
+            // Close Modals
+            closeModal.addEventListener('click', function() {
+                flightModal.style.display = 'none';
+            });
+            
+            closeGateModal.addEventListener('click', function() {
+                gateModal.style.display = 'none';
+            });
+            
+            closeDeleteModal.addEventListener('click', function() {
+                deleteModal.style.display = 'none';
+            });
+            
+            // Cancel Delete
+            cancelDelete.addEventListener('click', function() {
+                deleteModal.style.display = 'none';
+            });
+            
+            // Close Modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === flightModal) {
+                    flightModal.style.display = 'none';
+                }
+                if (event.target === gateModal) {
+                    gateModal.style.display = 'none';
+                }
+                if (event.target === deleteModal) {
+                    deleteModal.style.display = 'none';
+                }
+            });
+            
+            // Calculate arrival time based on departure time
+            document.getElementById('scheduledDeparture').addEventListener('change', function() {
+                const departureTime = new Date(this.value);
+                if (departureTime) {
+                    // Add 2 hours to departure time for arrival time (simplified calculation)
+                    const arrivalTime = new Date(departureTime);
+                    arrivalTime.setHours(arrivalTime.getHours() + 2);
+                    document.getElementById('scheduledArrival').value = arrivalTime.toISOString().slice(0, 16);
+                }
+            });
+            
+            // Edit Flight
+            editBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const row = this.closest('tr');
+                    const cells = row.querySelectorAll('td');
+                    
+                    // Get flight ID for updating later
+                    currentFlightId = cells[0].textContent;
+                    
+                    // Populate the form
+                    document.getElementById('flightNo').value = cells[0].textContent;
+                    document.getElementById('airline').value = cells[1].textContent;
+                    document.getElementById('origin').value = cells[2].textContent;
+                    document.getElementById('destination').value = cells[3].textContent;
+                    
+                    // Format date-time for the form
+                    const departureParts = cells[4].textContent.split(' ');
+                    const arrivalParts = cells[5].textContent.split(' ');
+                    
+                    const departureDate = departureParts[0];
+                    const departureTime = departureParts[1];
+                    const arrivalDate = arrivalParts[0];
+                    const arrivalTime = arrivalParts[1];
+                    
+                    document.getElementById('scheduledDeparture').value = `${departureDate}T${departureTime}`;
+                    document.getElementById('scheduledArrival').value = `${arrivalDate}T${arrivalTime}`;
+                    
+                    document.getElementById('aircraftType').value = cells[6].textContent;
+                    document.getElementById('gate').value = cells[7].textContent;
+                    
+                    // Extract status from badge
+                    const statusBadge = cells[8].querySelector('.status-badge');
+                    const statusText = statusBadge.textContent.trim();
+                    document.getElementById('status').value = statusText;
+                    
+                    // Update modal title and button text
+                    modalTitle.textContent = 'Edit Flight';
+                    submitBtn.textContent = 'Update Flight';
+                    
+                    // Show the modal
+                    flightModal.style.display = 'block';
+                });
+            });
+            
+            // Gate Assignment
+            gateBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const row = this.closest('tr');
+                    const cells = row.querySelectorAll('td');
+                    
+                    // Get flight number and current gate
+                    const flightNo = cells[0].textContent;
+                    const currentGate = cells[7].textContent;
+                    
+                    // Populate the gate form
+                    document.getElementById('flightNoGate').value = flightNo;
+                    document.getElementById('currentGate').value = currentGate;
+                    document.getElementById('newGate').value = currentGate;
+                    
+                    // Show the gate modal
+                    gateModal.style.display = 'block';
+                });
+            });
+            
+            // Delete Flight
+            deleteBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const row = this.closest('tr');
+                    const flightId = row.querySelector('td').textContent;
+                    currentFlightId = flightId;
+                    
+                    // Show delete confirmation modal
+                    deleteModal.style.display = 'block';
+                });
+            });
+            
+            // Confirm Delete
+            confirmDelete.addEventListener('click', function() {
+                // In a real application, you would send a request to the server to delete the flight
+                // For now, we'll just remove the row from the table
+                const rows = flightTable.querySelectorAll('tbody tr');
+                rows.forEach(function(row) {
+                    if (row.querySelector('td').textContent === currentFlightId) {
+                        row.remove();
+                    }
+                });
+                
+                // Close the modal
+                deleteModal.style.display = 'none';
+                
+                // Reset current flight ID
+                currentFlightId = null;
+            });
+            
+            // Gate Form Submit
+            gateForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const flightNo = document.getElementById('flightNoGate').value;
+                const newGate = document.getElementById('newGate').value;
+                
+                // In a real application, you would send this data to the server
+                // For now, we'll just update the table
+                const rows = flightTable.querySelectorAll('tbody tr');
+                rows.forEach(function(row) {
+                    if (row.querySelector('td').textContent === flightNo) {
+                        const gateCell = row.querySelectorAll('td')[7];
+                        gateCell.textContent = newGate;
+                    }
+                });
+                
+                // Close the modal
+                gateModal.style.display = 'none';
+            });
+            
+            // Flight Form Submit
+            flightForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const flightNo = document.getElementById('flightNo').value;
+                const airline = document.getElementById('airline').value;
+                const origin = document.getElementById('origin').value;
+                const destination = document.getElementById('destination').value;
+                const scheduledDeparture = document.getElementById('scheduledDeparture').value;
+                const scheduledArrival = document.getElementById('scheduledArrival').value;
+                const aircraftType = document.getElementById('aircraftType').value;
+                const gate = document.getElementById('gate').value;
+                const status = document.getElementById('status').value;
+                
+                // Format date-time for display
+                const departureParts = scheduledDeparture.split('T');
+                const arrivalParts = scheduledArrival.split('T');
+                
+                const departureFormatted = `${departureParts[0]} ${departureParts[1]}`;
+                const arrivalFormatted = `${arrivalParts[0]} ${arrivalParts[1]}`;
+                
+                // In a real application, you would send this data to the server
+                // For now, we'll just update the table
+                
+                if (currentFlightId) {
+                    // Update existing flight
+                    const rows = flightTable.querySelectorAll('tbody tr');
+                    rows.forEach(function(row) {
+                        if (row.querySelector('td').textContent === currentFlightId) {
+                            const cells = row.querySelectorAll('td');
+                            cells[0].textContent = flightNo;
+                            cells[1].textContent = airline;
+                            cells[2].textContent = origin;
+                            cells[3].textContent = destination;
+                            cells[4].textContent = departureFormatted;
+                            cells[5].textContent = arrivalFormatted;
+                            cells[6].textContent = aircraftType;
+                            cells[7].textContent = gate;
+                            
+                            // Update status badge
+                            const statusBadgeClass = `status-badge status-${status.toLowerCase()}`;
+                            cells[8].innerHTML = `<span class="${statusBadgeClass}">${status}</span>`;
+                        }
+                    });
+                } else {
+                    // Add new flight
+                    const tbody = flightTable.querySelector('tbody');
+                    const newRow = document.createElement('tr');
+                    
+                    // Status badge class based on selected status
+                    const statusBadgeClass = `status-badge status-${status.toLowerCase()}`;
+                    
+                    newRow.innerHTML = `
+                        <td>${flightNo}</td>
+                        <td>${airline}</td>
+                        <td>${origin}</td>
+                        <td>${destination}</td>
+                        <td>${departureFormatted}</td>
+                        <td>${arrivalFormatted}</td>
+                        <td>${aircraftType}</td>
+                        <td>${gate}</td>
+                        <td><span class="${statusBadgeClass}">${status}</span></td>
+                        <td class="action-cell">
+                            <button class="edit-btn"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="gate-btn"><i class="fas fa-door-open"></i> Gate</button>
+                            <button class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+                        </td>
+                    `;
+                    
+                    // Insert at the beginning of the table
+                    tbody.insertBefore(newRow, tbody.firstChild);
+                    
+                    // Add event listeners to the new buttons
+                    const newEditBtn = newRow.querySelector('.edit-btn');
+                    const newGateBtn = newRow.querySelector('.gate-btn');
+                    const newDeleteBtn = newRow.querySelector('.delete-btn');
+                    
+                    newEditBtn.addEventListener('click', function() {
+                        const row = this.closest('tr');
+                        const cells = row.querySelectorAll('td');
+                        
+                        currentFlightId = cells[0].textContent;
+                        
+                        document.getElementById('flightNo').value = cells[0].textContent;
+                        document.getElementById('airline').value = cells[1].textContent;
+                        document.getElementById('origin').value = cells[2].textContent;
+                        document.getElementById('destination').value = cells[3].textContent;
+                        
+                        // Format date-time for the form
+                        const departureParts = cells[4].textContent.split(' ');
+                        const arrivalParts = cells[5].textContent.split(' ');
+                        
+                        const departureDate = departureParts[0];
+                        const departureTime = departureParts[1];
+                        const arrivalDate = arrivalParts[0];
+                        const arrivalTime = arrivalParts[1];
+                        
+                        document.getElementById('scheduledDeparture').value = `${departureDate}T${departureTime}`;
+                        document.getElementById('scheduledArrival').value = `${arrivalDate}T${arrivalTime}`;
+                        
+                        document.getElementById('aircraftType').value = cells[6].textContent;
+                        document.getElementById('gate').value = cells[7].textContent;
+                        
+                        // Extract status from badge
+                        const statusBadge = cells[8].querySelector('.status-badge');
+                        const statusText = statusBadge.textContent.trim();
+                        document.getElementById('status').value = statusText;
+                        
+                        modalTitle.textContent = 'Edit Flight';
+                        submitBtn.textContent = 'Update Flight';
+                        
+                        flightModal.style.display = 'block';
+                    });
+                    
+                    newGateBtn.addEventListener('click', function() {
+                        const row = this.closest('tr');
+                        const cells = row.querySelectorAll('td');
+                        
+                        const flightNo = cells[0].textContent;
+                        const currentGate = cells[7].textContent;
+                        
+                        document.getElementById('flightNoGate').value = flightNo;
+                        document.getElementById('currentGate').value = currentGate;
+                        document.getElementById('newGate').value = currentGate;
+                        
+                        gateModal.style.display = 'block';
+                    });
+                    
+                    newDeleteBtn.addEventListener('click', function() {
+                        const row = this.closest('tr');
+                        const flightId = row.querySelector('td').textContent;
+                        currentFlightId = flightId;
+                        
+                        deleteModal.style.display = 'block';
+                    });
+                }
+                
+                // Close the modal
+                flightModal.style.display = 'none';
+                
+                // Reset current flight ID
+                currentFlightId = null;
+            });
+            
+            // Search functionality
+            searchInput.addEventListener('input', function() {
+                const searchValue = this.value.toLowerCase();
+                const rows = flightTable.querySelectorAll('tbody tr');
+                
+                rows.forEach(function(row) {
+                    const flightNo = row.querySelectorAll('td')[0].textContent.toLowerCase();
+                    const airline = row.querySelectorAll('td')[1].textContent.toLowerCase();
+                    const destination = row.querySelectorAll('td')[3].textContent.toLowerCase();
+                    
+                    if (flightNo.includes(searchValue) || airline.includes(searchValue) || destination.includes(searchValue)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Update date and time in the header
+            const updateDateTime = function() {
+                const now = new Date();
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                };
+                const dateTimeString = now.toLocaleDateString('en-IN', options) + ' IST';
+                
+                // If you have a date display element, update it here
+                // document.getElementById('dateTime').textContent = dateTimeString;
+            };
+            
+            // Update date/time initially and then every minute
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+        });
+    </script>
+</body>
+</html>

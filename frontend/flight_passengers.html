@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Passenger Information - Delhi Airport Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* Header Styles */
+        .header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 20px;
+        }
+        
+        .logo i {
+            color: #764ba2;
+            font-size: 24px;
+        }
+        
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #764ba2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .admin-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .admin-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 150px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 101;
+        }
+        
+        .admin-info:hover .admin-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transition-delay: 0.3s;
+        }
+        
+        .admin-dropdown a {
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: #333;
+            transition: background-color 0.3s;
+            font-size: 14px;
+        }
+        
+        .admin-dropdown a:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .admin-dropdown a i {
+            margin-right: 8px;
+            color: #764ba2;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            padding: 30px;
+            flex-grow: 1;
+        }
+        
+        .page-title {
+            margin-bottom: 20px;
+        }
+        
+        .page-title h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .page-title p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+        
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+        
+        /* Search Container Styles */
+        .search-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .search-group {
+            flex-grow: 1;
+            max-width: 400px;
+        }
+        
+        .search-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .search-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-group input:focus {
+            border-color: #764ba2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(118, 75, 162, 0.2);
+        }
+        
+        .search-btn {
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-btn:hover {
+            background-color: #5d3b82;
+        }
+        
+        /* Flight Info Styles */
+        .flight-info {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .flight-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .flight-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .flight-details h2 {
+            color: #333;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .flight-details p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .passenger-count {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+        
+        .passenger-count h3 {
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .passenger-count .count {
+            background-color: #764ba2;
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+        
+        .flight-status {
+            margin-top: 5px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-scheduled {
+            background-color: #e0f7fa;
+            color: #0097a7;
+        }
+        
+        .status-boarding {
+            background-color: #fff9c4;
+            color: #fbc02d;
+        }
+        
+        .status-departed {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .status-arrived {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .status-delayed {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .status-cancelled {
+            background-color: #fbe9e7;
+            color: #d32f2f;
+        }
+        
+        /* Passenger Table Styles */
+        .passenger-table-container {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .passenger-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .passenger-table th,
+        .passenger-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .passenger-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+        }
+        
+        .passenger-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* No Results Styles */
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 50px 0;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .no-results i {
+            font-size: 50px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .no-results h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .no-results p {
+            color: #666;
+            font-size: 14px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background-color: white;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .flight-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .passenger-count {
+                align-items: flex-start;
+            }
+            
+            .passenger-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-group {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-plane-departure"></i>
+                <span>Delhi Airport Management</span>
+            </div>
+            
+            <div class="admin-info">
+                <div class="admin-avatar">A</div>
+                <div class="admin-name">Admin</div>
+                <div class="admin-dropdown">
+                    <a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <a href="flight_management.html" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to Flight Management
+            </a>
+            
+            <section class="page-title">
+                <h1>Flight Passenger Information</h1>
+                <p>View passenger manifests, contact information, and seating arrangements for all flights.</p>
+            </section>
+            
+            <!-- Search Container -->
+            <div class="search-container">
+                <form class="search-form" id="searchForm">
+                    <div class="search-group">
+                        <label for="flightNo">Enter Flight Number</label>
+                        <input type="text" id="flightNo" name="flightNo" placeholder="e.g., AI101, UK123, 6E456" required>
+                    </div>
+                    
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Flight Information Display -->
+            <div class="flight-info" id="flightInfo">
+                <div class="flight-header">
+                    <div class="flight-details">
+                        <h2 id="flightNumber">AI101</h2>
+                        <p id="airlineName">Air India</p>
+                        <p id="flightRoute">Delhi (DEL) to Mumbai (BOM)</p>
+                        <p id="flightTime">Departure: 12:30 PM | Arrival: 2:45 PM</p>
+                        <p id="flightDate">Thursday, April 17, 2025</p>
+                        <div class="flight-status">
+                            Status: <span class="status-badge status-scheduled" id="flightStatus">Scheduled</span>
+                        </div>
+                    </div>
+                    
+                    <div class="passenger-count">
+                        <h3>Total Passengers</h3>
+                        <div class="count" id="passengerCount">42</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Passenger Table -->
+            <div class="passenger-table-container" id="passengerTableContainer">
+                <table class="passenger-table" id="passengerTable">
+                    <thead>
+                        <tr>
+                            <th>Passenger Name</th>
+                            <th>Passport No.</th>
+                            <th>Phone Number</th>
+                            <th>Email</th>
+                            <th>Seat No.</th>
+                            <th>Class</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Passenger rows will be populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- No Results Found -->
+            <div class="no-results" id="noResults">
+                <i class="fas fa-plane-slash"></i>
+                <h3>No Flight Found</h3>
+                <p>We couldn't find any flight with the number you entered. Please check the flight number and try again.</p>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Delhi Airport Management System. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables
+            const adminInfo = document.querySelector('.admin-info');
+            const searchForm = document.getElementById('searchForm');
+            const flightInfo = document.getElementById('flightInfo');
+            const passengerTableContainer = document.getElementById('passengerTableContainer');
+            const noResults = document.getElementById('noResults');
+            const passengerTable = document.getElementById('passengerTable');
+            let timeoutId = null;
+            
+            // Admin dropdown functionality
+            adminInfo.addEventListener('mouseenter', function() {
+                clearTimeout(timeoutId);
+                const dropdown = this.querySelector('.admin-dropdown');
+                dropdown.style.opacity = '1';
+                dropdown.style.visibility = 'visible';
+            });
+            
+            adminInfo.addEventListener('mouseleave', function() {
+                const dropdown = this.querySelector('.admin-dropdown');
+                timeoutId = setTimeout(function() {
+                    dropdown.style.opacity = '0';
+                    dropdown.style.visibility = 'hidden';
+                }, 500); // 500ms delay before hiding
+            });
+            
+            // Search form submission
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const flightNo = document.getElementById('flightNo').value.trim().toUpperCase();
+                
+                if (flightNo) {
+                    // In a real application, you would fetch flight and passenger data from the server
+                    // For now, we'll simulate with some sample data
+                    const flights = {
+                        'AI101': {
+                            airline: 'Air India',
+                            route: 'Delhi (DEL) to Mumbai (BOM)',
+                            departure: '12:30 PM',
+                            arrival: '2:45 PM',
+                            date: 'Thursday, April 17, 2025',
+                            status: 'Scheduled',
+                            passengers: [
+                                {
+                                    name: 'John Michael Doe',
+                                    passport: 'AB1234567',
+                                    phone: '+91 9876543210',
+                                    email: 'john.doe@example.com',
+                                    seat: '12A',
+                                    class: 'Business'
+                                },
+                                {
+                                    name: 'Jane Sarah Smith',
+                                    passport: 'CD7654321',
+                                    phone: '+91 9876543211',
+                                    email: 'jane.smith@example.com',
+                                    seat: '14C',
+                                    class: 'Business'
+                                },
+                                {
+                                    name: 'Robert James Wilson',
+                                    passport: 'EF9876543',
+                                    phone: '+91 9876543212',
+                                    email: 'robert.wilson@example.com',
+                                    seat: '18F',
+                                    class: 'Economy'
+                                }
+                            ]
+                        },
+                        'AI202': {
+                            airline: 'Air India',
+                            route: 'Delhi (DEL) to Bangalore (BLR)',
+                            departure: '2:15 PM',
+                            arrival: '4:45 PM',
+                            date: 'Thursday, April 17, 2025',
+                            status: 'Boarding',
+                            passengers: [
+                                {
+                                    name: 'Emily Rose Johnson',
+                                    passport: 'GH1357924',
+                                    phone: '+91 9876543213',
+                                    email: 'emily.johnson@example.com',
+                                    seat: '5F',
+                                    class: 'Economy'
+                                },
+                                {
+                                    name: 'Michael David Brown',
+                                    passport: 'IJ2468013',
+                                    phone: '+91 9876543214',
+                                    email: 'michael.brown@example.com',
+                                    seat: '6A',
+                                    class: 'Economy'
+                                }
+                            ]
+                        },
+                        'UK123': {
+                            airline: 'Vistara',
+                            route: 'Delhi (DEL) to Mumbai (BOM)',
+                            departure: '1:45 PM',
+                            arrival: '4:00 PM',
+                            date: 'Thursday, April 17, 2025',
+                            status: 'Scheduled',
+                            passengers: [
+                                {
+                                    name: 'Sophia Elizabeth Davis',
+                                    passport: 'KL3579246',
+                                    phone: '+91 9876543215',
+                                    email: 'sophia.davis@example.com',
+                                    seat: '8D',
+                                    class: 'Business'
+                                },
+                                {
+                                    name: 'William Thomas Miller',
+                                    passport: 'MN4680357',
+                                    phone: '+91 9876543216',
+                                    email: 'william.miller@example.com',
+                                    seat: '8E',
+                                    class: 'Business'
+                                },
+                                {
+                                    name: 'Olivia Grace Wilson',
+                                    passport: 'OP5791468',
+                                    phone: '+91 9876543217',
+                                    email: 'olivia.wilson@example.com',
+                                    seat: '12F',
+                                    class: 'Economy'
+                                },
+                                {
+                                    name: 'James Alexander Taylor',
+                                    passport: 'QR6802579',
+                                    phone: '+91 9876543218',
+                                    email: 'james.taylor@example.com',
+                                    seat: '14A',
+                                    class: 'Economy'
+                                }
+                            ]
+                        },
+                        '6E456': {
+                            airline: 'IndiGo',
+                            route: 'Delhi (DEL) to Pune (PNQ)',
+                            departure: '3:30 PM',
+                            arrival: '5:45 PM',
+                            date: 'Thursday, April 17, 2025',
+                            status: 'Scheduled',
+                            passengers: [
+                                {
+                                    name: 'Emma Charlotte Brown',
+                                    passport: 'ST7913680',
+                                    phone: '+91 9876543219',
+                                    email: 'emma.brown@example.com',
+                                    seat: '10C',
+                                    class: 'Economy'
+                                },
+                                {
+                                    name: 'Noah Benjamin Clark',
+                                    passport: 'UV8024791',
+                                    phone: '+91 9876543220',
+                                    email: 'noah.clark@example.com',
+                                    seat: '10D',
+                                    class: 'Economy'
+                                },
+                                {
+                                    name: 'Ava Victoria Martinez',
+                                    passport: 'WX9135802',
+                                    phone: '+91 9876543221',
+                                    email: 'ava.martinez@example.com',
+                                    seat: '11A',
+                                    class: 'Economy'
+                                }
+                            ]
+                        }
+                    };
+                    
+                    if (flights[flightNo]) {
+                        // Display flight information
+                        document.getElementById('flightNumber').textContent = flightNo;
+                        document.getElementById('airlineName').textContent = flights[flightNo].airline;
+                        document.getElementById('flightRoute').textContent = flights[flightNo].route;
+                        document.getElementById('flightTime').textContent = `Departure: ${flights[flightNo].departure} | Arrival: ${flights[flightNo].arrival}`;
+                        document.getElementById('flightDate').textContent = flights[flightNo].date;
+                        
+                        // Update status badge
+                        const statusBadge = document.getElementById('flightStatus');
+                        statusBadge.textContent = flights[flightNo].status;
+                        statusBadge.className = `status-badge status-${flights[flightNo].status.toLowerCase()}`;
+                        
+                        // Update passenger count
+                        const passengerCount = flights[flightNo].passengers.length;
+                        document.getElementById('passengerCount').textContent = passengerCount;
+                        
+                        // Populate passenger table
+                        const tableBody = passengerTable.querySelector('tbody');
+                        tableBody.innerHTML = '';
+                        
+                        flights[flightNo].passengers.forEach(function(passenger) {
+                            const row = document.createElement('tr');
+                            
+                            row.innerHTML = `
+                                <td>${passenger.name}</td>
+                                <td>${passenger.passport}</td>
+                                <td>${passenger.phone}</td>
+                                <td>${passenger.email}</td>
+                                <td>${passenger.seat}</td>
+                                <td>${passenger.class}</td>
+                            `;
+                            
+                            tableBody.appendChild(row);
+                        });
+                        
+                        // Show flight info and passenger table
+                        flightInfo.style.display = 'block';
+                        passengerTableContainer.style.display = 'block';
+                        noResults.style.display = 'none';
+                    } else {
+                        // No flight found
+                        flightInfo.style.display = 'none';
+                        passengerTableContainer.style.display = 'none';
+                        noResults.style.display = 'block';
+                    }
+                }
+            });
+            
+            // Update date and time in the header
+            const updateDateTime = function() {
+                const now = new Date();
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                };
+                const dateTimeString = now.toLocaleDateString('en-IN', options) + ' IST';
+                
+                // If you have a date display element, update it here
+                // document.getElementById('dateTime').textContent = dateTimeString;
+            };
+            
+            // Update date/time initially and then every minute
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+        });
+    </script>
+</body>
+</html>
